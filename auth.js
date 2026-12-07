@@ -264,7 +264,7 @@ async function openWithPassword(p) {
 
 /* Wejście do apki: vault lokalny -> stan z serwera -> seed przy świeżym koncie. */
 async function afterUnlock() {
-  elById("authOverlay").classList.add("hidden");
+  $id("authOverlay").classList.add("hidden");
   const local = await vaultRead();
   if (local && local.store) {
     Object.assign(store, local.store);
