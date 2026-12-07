@@ -431,7 +431,15 @@ function wireAuthHandlers() {
       } else if (authMode === "unlock") {
         const p = $id("nnPass").value;
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
-        await openWithPassword(p);
+        try {
+          await openWithPassword(p);
+        } catch (err) {
+          /* Sesja z linku weryfikacyjnego omija ekran logowania — tu również
+             samonaprawa, gdy koperty kluczy nie zostały nigdy zapisane. */
+          if (!err.noKeys) throw err;
+          await registerKeys(p);
+          return;
+        }
         await afterUnlock();
       } else if (authMode === "reset") {
         const p = $id("nnPass").value;
