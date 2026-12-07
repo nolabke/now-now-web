@@ -1256,3 +1256,37 @@ if ("serviceWorker" in navigator &&
   addEventListener("load", () =>
     navigator.serviceWorker.register("sw.js").catch(() => { /* np. file:// */ }));
 }
+
+/* ============ Instalacja PWA (auto-otwiera apke po instalacji) ============ */
+(function () {
+  let deferred = null;
+  const standalone = matchMedia("(display-mode: standalone)").matches;
+
+  const btn = document.createElement("button");
+  btn.className = "chip";
+  btn.id = "installBtn";
+  btn.textContent = "\u2b07 Zainstaluj aplik\u0119";
+  btn.style.display = "none";
+  btn.style.marginLeft = "auto";
+  const topbar = document.querySelector(".topbar");
+  if (topbar) topbar.appendChild(btn);
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferred = e;
+    if (!standalone) btn.style.display = "";
+  });
+
+  btn.addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const { outcome } = await deferred.userChoice;
+    deferred = null;
+    btn.style.display = "none";
+    if (outcome === "accepted" && typeof showSnackbar === "function") {
+      showSnackbar("\u2713 Zainstalowano \u2014 NotNow otwiera si\u0119 sam");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => { btn.style.display = "none"; });
+})();
