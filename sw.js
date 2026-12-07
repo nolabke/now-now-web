@@ -1,4 +1,4 @@
-const CACHE = "notnow-v28";
+const CACHE = "notnow-v29";
 const SHELL = ["./", "./index.html", "./app.js", "./auth.js", "./i18n.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-192.png", "./icon-512.png", "./migracja.html"];
 

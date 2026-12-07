@@ -228,6 +228,49 @@ async function pullState() {
   return true;
 }
 
+/* ============ Klucz urządzenia (auto-odblokowanie bez hasła) ============ */
+
+async function enableDeviceUnlock() {
+  if (!session || !key) throw new Error("Najpierw odblokuj apkę.");
+  const dk = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  await idb.set("deviceKey:" + session.uid, dk);
+  await idb.set("wrapped_device:" + session.uid, await wrapDek(key, dk));
+}
+
+async function forgetDeviceUnlock() {
+  if (!session) return;
+  await idb.del("deviceKey:" + session.uid);
+  await idb.del("wrapped_device:" + session.uid);
+}
+
+async function deviceUnlockEnabled() {
+  if (!session) return false;
+  return !!(await idb.get("deviceKey:" + session.uid)) && !!(await idb.get("wrapped_device:" + session.uid));
+}
+
+async function tryDeviceUnlock() {
+  const dk = await idb.get("deviceKey:" + session.uid);
+  const wrapped = await idb.get("wrapped_device:" + session.uid);
+  if (!dk || !wrapped) return false;
+  try {
+    key = await unwrapDek(wrapped, dk);
+    await afterUnlock();
+    return true;
+  } catch {
+    await forgetDeviceUnlock();
+    return false;
+  }
+}
+
+async function refreshTrustChip() {
+  const btn = $id("nnTrustBtn");
+  if (!btn) return;
+  btn.style.display = "";
+  btn.textContent = (await deviceUnlockEnabled())
+    ? "\u2713 Nie pytaj o hasło — wyłącz"
+    : "Nie pytaj o hasło na tym urządzeniu";
+}
+
 /* ============ Scenariusze logowania ============ */
 
 async function registerKeys(p) {
@@ -486,6 +529,7 @@ function injectAccountSettings() {
     <div class="rowflex" style="margin-top:.5rem">
       <button class="chip" id="nnSyncNow">Synchronizuj teraz</button>
       <button class="chip" id="nnChPassBtn">Zmień hasło</button>
+      <button class="chip" id="nnTrustBtn" style="display:none"></button>
       <button class="chip" id="nnSignOut">Wyloguj</button>
     </div>
     <div id="nnSyncMsg" class="error"></div>`;
@@ -503,7 +547,27 @@ function injectAccountSettings() {
       msg.textContent = found ? "✓ zsynchronizowano" : "✓ wysłano (na serwerze nie było wcześniejszego stanu)";
     } catch (err) { msg.textContent = "Sync nieudany: " + err.message; }
   };
-  $id("nnSignOut").onclick = async () => { await forgetSession(); location.reload(); };
+    $id("nnSignOut").onclick = async () => {
+    await forgetDeviceUnlock();
+    await forgetSession();
+    location.reload();
+  };
+  $id("nnTrustBtn").onclick = async () => {
+    const msg = $id("nnSyncMsg");
+    msg.style.color = "";
+    msg.textContent = "";
+    try {
+      if (await deviceUnlockEnabled()) {
+        await forgetDeviceUnlock();
+        msg.textContent = "Hasło będzie wymagane przy każdym wejściu na tym urządzeniu.";
+      } else {
+        await enableDeviceUnlock();
+        msg.style.color = "var(--ok)";
+        msg.textContent = "\u2713 To urządzenie nie będzie pytać o hasło.";
+      }
+    } catch (err) { msg.textContent = "Nie udało się: " + err.message; }
+    refreshTrustChip();
+  };
   $id("nnChPassBtn").onclick = () => {
     $id("nnChPass1").value = ""; $id("nnChPass2").value = "";
     $id("nnChPassErr").textContent = "";
@@ -546,6 +610,7 @@ function injectChPassDialog() {
 
 function refreshAccountRow() {
   if ($id("nnAcctEmail")) $id("nnAcctEmail").textContent = session ? (session.email || session.uid) : "";
+  refreshTrustChip();
 }
 
 /* ============ Start ============ */
@@ -578,8 +643,9 @@ async function boot() {
     return;
   }
 
-  session = await idb.get("session");
+    session = await idb.get("session");
   if (session && await ensureSession()) {
+    if (await tryDeviceUnlock()) return;
     setMode("unlock");
   } else {
     setMode("login");
