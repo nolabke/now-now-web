@@ -156,7 +156,7 @@
       else for (const n of m.addedNodes) n.nodeType === 1 ? tree(n) : one(n);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
-
+// TODO:    
   const start = () => { injectLangRow(); apply(); setTimeout(fixDate, 300); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
