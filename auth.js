@@ -3,8 +3,8 @@
 /* ============ Konfiguracja Supabase ============
    Anon key jest jawny z założenia — dane chroni RLS (auth.uid = user_key)
    oraz szyfrowanie E2E. Nigdy nie wklejaj tu klucza service_role/secret. */
-const SUPABASE_URL = "https://TWOJ-PROJEKT.supabase.co";
-const SUPABASE_ANON_KEY = "TWOJ-ANON-KEY";
+const SUPABASE_URL = "https://ckhqpnuedblhbdquhyaj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2t-ZcxZX2UQkicpF_Ig7Sw_HgUV0p5j";
 
 /* ============ Kryptografia (WebCrypto) ============ */
 
