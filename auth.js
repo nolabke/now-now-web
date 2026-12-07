@@ -127,9 +127,14 @@ async function setSession(data) {
   await idb.set("session", session);
 }
 async function forgetSession() {
+  const uid = session && session.uid;
   try { await authReq("/logout", {}); } catch {}
   session = null; key = null;
   await idb.del("session");
+  if (uid) {
+    await idb.del("device_key:" + uid);
+    await idb.del("device_wrapped:" + uid);
+  }
 }
 
 async function ensureSession() {
@@ -190,6 +195,41 @@ async function vaultWrite(obj) {
 
 let saveChain = Promise.resolve();
 let pushTimer = null;
+
+/* Klucz urządzenia: losowy KEK w IndexedDB opakowujący DEK — pozwala
+   ominąć ekran "Odblokuj" na zaufanym urządzeniu. Kasowany przy wylogowaniu. */
+async function saveDeviceUnlock() {
+  const uid = session && session.uid;
+  if (!uid || authMode !== "unlock") return;
+  const box = $id("nnStayUnlocked");
+  if (!box || !box.checked) {
+    await idb.del("device_key:" + uid);
+    await idb.del("device_wrapped:" + uid);
+    return;
+  }
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const deviceKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  await idb.set("device_key:" + uid, raw);
+  await idb.set("device_wrapped:" + uid, await wrapDek(key, deviceKey));
+}
+
+async function tryDeviceUnlock() {
+  if (!session) return false;
+  try {
+    const raw = await idb.get("device_key:" + session.uid);
+    const wrapped = await idb.get("device_wrapped:" + session.uid);
+    if (!raw || !wrapped) return false;
+    const deviceKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    key = await unwrapDek(wrapped, deviceKey);
+    await afterUnlock();
+    return true;
+  } catch {
+    key = null;
+    await idb.del("device_key:" + session.uid);
+    await idb.del("device_wrapped:" + session.uid);
+    return false;
+  }
+}
 
 /* Wołane z app.js przy każdej zmianie danych (save()). */
 function queueVaultSave() {
@@ -277,6 +317,7 @@ async function afterUnlock() {
   applyTheme();
   rebuild();
   refreshAccountRow();
+  await saveDeviceUnlock();
 }
 
 /* ============ Ekran logowania (wstrzykiwany, styl z zmiennych motywu) ============ */
@@ -323,6 +364,11 @@ function injectAuthUi() {
     .nn-who { color: var(--text-dim); font-size: .8rem; margin: 0 0 .6rem; }
     .nn-rec input { font-weight: 600; letter-spacing: .04em; }
     .nn-rec p { color: var(--text-dim); font-size: .78rem; line-height: 1.5; margin: .7rem 0 0; }
+    .nn-stay {
+      display: flex; align-items: center; gap: .45rem; margin-top: .7rem;
+      font-size: .8rem; color: var(--text-dim); cursor: pointer;
+    }
+    .nn-stay input { width: auto; margin: 0; accent-color: var(--accent); }
     .hidden { display: none !important; }
   `;
   document.head.appendChild(style);
@@ -338,6 +384,10 @@ function injectAuthUi() {
       <input id="nnPass" type="password" placeholder="Hasło (min. 10 znaków)" autocomplete="current-password">
       <input id="nnPass2" type="password" placeholder="Powtórz hasło" autocomplete="new-password" class="hidden">
       <input id="nnRecIn" type="text" placeholder="Klucz naprawczy (XXXXX-XXXXX-...)" class="hidden">
+      <label id="nnStayRow" class="nn-stay hidden">
+        <input type="checkbox" id="nnStayUnlocked" checked>
+        Nie pytaj o has\u0142o na tym urz\u0105dzeniu
+      </label>
 
       <div id="nnRecBox" class="nn-rec hidden">
         <p>To Twój <b>klucz naprawczy</b>. Zapisz go w bezpiecznym miejscu (menedżer haseł, papier).
@@ -372,6 +422,7 @@ function setMode(m) {
   vis("nnToggle", m === "login" || m === "register" || m === "unlock");
   vis("nnForgot", m === "login");
   vis("nnAuthWho", m === "unlock");
+  vis("nnStayRow", m === "unlock");
   $id("nnAuthErr").style.color = "";
   $id("nnAuthErr").textContent = "";
   $id("nnAuthTitle").textContent = NN_TITLES[m];
@@ -580,6 +631,7 @@ async function boot() {
 
   session = await idb.get("session");
   if (session && await ensureSession()) {
+    if (await tryDeviceUnlock()) return;
     setMode("unlock");
   } else {
     setMode("login");
