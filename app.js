@@ -168,22 +168,9 @@ const CategoryColors = {
 const store = { categories: [], items: [], subtasks: [], attachments: [], colors: {}, order: [], otherId: null, seq: 1 };
 const prefs = { collapsed: [], doneOpen: false, theme: "system", font: "normal" };
 
-function load() {
-  try {
-    const raw = localStorage.getItem("notnow-web");
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (data.store) Object.assign(store, data.store);
-      if (data.prefs) Object.assign(prefs, data.prefs);
-    }
-  } catch (e) { /* uszkodzony wpis pomijamy */ }
-  if (!Array.isArray(store.attachments)) store.attachments = [];
-  if (!store.categories.length) seed();
-  if (!store.items.length) seedDemo();
-}
-
+/* Zapis przechodzi przez warstwę auth.js: vault (IndexedDB, zaszyfrowany) + sync. */
 function save() {
-  localStorage.setItem("notnow-web", JSON.stringify({ store, prefs }));
+  queueVaultSave();
 }
 
 function nextId() { return store.seq++; }
@@ -193,27 +180,7 @@ function seed() {
   store.seq = 100;
 }
 
-function seedDemo() {
-  const add = (content, categoryId, link, extra) => {
-    store.items.push(Object.assign({
-      id: nextId(), content, categoryId, link: link || "", done: false,
-      urgent: false, effort: false, impact: false, slot: 0, note: "", subtitle: "",
-    }, extra || {}));
-  };
-  add("Port aplikacji NotNow na Androida", 0, "https://developer.android.com", { subtitle: "developer.android.com" });
-  add("Cyberpunk: Edgerunners", 1, "https://www.netflix.com/title/81054853");
-  add("Podcast o architekturze", 2, "");
-  add("Ramen w dzielnicy", 3, "", { note: "Rezerwacja:\n  stolik przy oknie" });
-  const task = { id: nextId(), content: "Wyekstraktować kod z apki", categoryId: 4, link: "",
-    done: false, urgent: true, effort: false, impact: true, slot: 1,
-    note: "Modele, repozytorium, TextRules,\nekran główny i arkusz szczegółów.", subtitle: "" };
-  store.items.push(task);
-  store.subtasks.push(
-    { id: nextId(), itemId: task.id, text: "Przeczytać pliki Java", done: true, order: 1 },
-    { id: nextId(), itemId: task.id, text: "Odtworzyć model danych", done: true, order: 2 },
-    { id: nextId(), itemId: task.id, text: "Zbudować stronę www", done: false, order: 3 },
-  );
-}
+
 
 function label(category) {
   const builtIn = BUILT_IN.find(t => t.id === category.id);
@@ -1176,6 +1143,4 @@ document.getElementById("fNote").addEventListener("change", () => { savePendingF
 document.getElementById("date").textContent = new Date().toLocaleDateString("pl-PL",
   { weekday: "long", day: "numeric", month: "long" });
 
-load();
-applyTheme();
-rebuild();
+/* Start zarządza warstwa auth.js (boot): odblokowanie -> wczytanie vaultu -> sync. */
