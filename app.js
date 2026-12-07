@@ -435,6 +435,7 @@ function render(rows) {
 
 function headerEl(row) {
   const el = document.createElement("div");
+
   el.className = "header";
   el.draggable = true;
   el.style.background = CategoryColors.hex(CategoryColors.background(row.category));
