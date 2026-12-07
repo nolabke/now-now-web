@@ -267,7 +267,6 @@ async function afterUnlock() {
   }
   await pullState().catch(() => false);
   if (!store.categories.length) seed();
-  if (!store.items.length) seedDemo();
   await vaultWrite({ store, prefs });
   applyTheme();
   rebuild();
@@ -276,7 +275,7 @@ async function afterUnlock() {
 
 /* ============ Ekran logowania (wstrzykiwany, styl z zmiennych motywu) ============ */
 
-const elById = id => document.getElementById(id);
+const $id = id => document.getElementById(id);
 
 function injectAuthUi() {
   const style = document.createElement("style");
@@ -358,7 +357,7 @@ const NN_BUTTONS = { login: "Zaloguj", register: "Zarejestruj", unlock: "Odbloku
 
 function setMode(m) {
   authMode = m;
-  const vis = (id, on) => elById(id).classList.toggle("hidden", !on);
+  const vis = (id, on) => $id(id).classList.toggle("hidden", !on);
   vis("nnEmail", m === "login" || m === "register");
   vis("nnPass", m === "login" || m === "register" || m === "unlock" || m === "reset");
   vis("nnPass2", m === "register" || m === "reset");
@@ -367,63 +366,63 @@ function setMode(m) {
   vis("nnToggle", m === "login" || m === "register" || m === "unlock");
   vis("nnForgot", m === "login");
   vis("nnAuthWho", m === "unlock");
-  elById("nnAuthErr").style.color = "";
-  elById("nnAuthErr").textContent = "";
-  elById("nnAuthTitle").textContent = NN_TITLES[m];
-  elById("nnAuthBtn").textContent = NN_BUTTONS[m];
-  elById("nnToggle").textContent = m === "register" ? "Mam już konto" : m === "unlock" ? "To nie ja — wyloguj" : "Nie mam konta";
-  elById("nnPass").placeholder = m === "reset" ? "Nowe hasło (min. 10 znaków)" : m === "unlock" ? "Hasło" : "Hasło (min. 10 znaków)";
-  if (m === "unlock") elById("nnAuthWho").textContent = "Zalogowany jako: " + (session.email || session.uid);
-  if (m === "recshow") elById("nnRecKey").value = pendingRec;
+  $id("nnAuthErr").style.color = "";
+  $id("nnAuthErr").textContent = "";
+  $id("nnAuthTitle").textContent = NN_TITLES[m];
+  $id("nnAuthBtn").textContent = NN_BUTTONS[m];
+  $id("nnToggle").textContent = m === "register" ? "Mam już konto" : m === "unlock" ? "To nie ja — wyloguj" : "Nie mam konta";
+  $id("nnPass").placeholder = m === "reset" ? "Nowe hasło (min. 10 znaków)" : m === "unlock" ? "Hasło" : "Hasło (min. 10 znaków)";
+  if (m === "unlock") $id("nnAuthWho").textContent = "Zalogowany jako: " + (session.email || session.uid);
+  if (m === "recshow") $id("nnRecKey").value = pendingRec;
 }
 
 function wireAuthHandlers() {
-  elById("nnToggle").onclick = () => {
+  $id("nnToggle").onclick = () => {
     if (authMode === "unlock") forgetSession().then(() => setMode("login"));
     else setMode(authMode === "login" ? "register" : "login");
   };
-  elById("nnForgot").onclick = async () => {
-    const email = elById("nnEmail").value.trim();
-    if (!email) { elById("nnAuthErr").textContent = "Najpierw wpisz adres e-mail."; return; }
+  $id("nnForgot").onclick = async () => {
+    const email = $id("nnEmail").value.trim();
+    if (!email) { $id("nnAuthErr").textContent = "Najpierw wpisz adres e-mail."; return; }
     try {
       await authReq("/recover", { email });
-      elById("nnAuthErr").style.color = "var(--ok)";
-      elById("nnAuthErr").textContent = "Wysłaliśmy link do ustawienia nowego hasła. Sprawdź maila.";
-    } catch (err) { elById("nnAuthErr").textContent = err.message; }
+      $id("nnAuthErr").style.color = "var(--ok)";
+      $id("nnAuthErr").textContent = "Wysłaliśmy link do ustawienia nowego hasła. Sprawdź maila.";
+    } catch (err) { $id("nnAuthErr").textContent = err.message; }
   };
 
-  elById("nnAuthBtn").onclick = async () => {
-    elById("nnAuthErr").style.color = "";
-    elById("nnAuthErr").textContent = "";
+  $id("nnAuthBtn").onclick = async () => {
+    $id("nnAuthErr").style.color = "";
+    $id("nnAuthErr").textContent = "";
     try {
       if (authMode === "login") {
-        const email = elById("nnEmail").value.trim(), p = elById("nnPass").value;
+        const email = $id("nnEmail").value.trim(), p = $id("nnPass").value;
         if (!email) throw new Error("Podaj adres e-mail.");
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
         await setSession(await signIn(email, p));
         await openWithPassword(p);
         await afterUnlock();
       } else if (authMode === "register") {
-        const email = elById("nnEmail").value.trim(), p = elById("nnPass").value;
+        const email = $id("nnEmail").value.trim(), p = $id("nnPass").value;
         if (!email) throw new Error("Podaj adres e-mail.");
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
-        if (p !== elById("nnPass2").value) throw new Error("Hasła nie są identyczne.");
+        if (p !== $id("nnPass2").value) throw new Error("Hasła nie są identyczne.");
         const data = await signUp(email, p);
         if (!data.access_token) {
-          elById("nnAuthErr").textContent = "Sprawdź maila i kliknij link potwierdzający, potem się zaloguj.";
+          $id("nnAuthErr").textContent = "Sprawdź maila i kliknij link potwierdzający, potem się zaloguj.";
           return;
         }
         await setSession(data);
         await registerKeys(p);
       } else if (authMode === "unlock") {
-        const p = elById("nnPass").value;
+        const p = $id("nnPass").value;
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
         await openWithPassword(p);
         await afterUnlock();
       } else if (authMode === "reset") {
-        const p = elById("nnPass").value;
+        const p = $id("nnPass").value;
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
-        if (p !== elById("nnPass2").value) throw new Error("Hasła nie są identyczne.");
+        if (p !== $id("nnPass2").value) throw new Error("Hasła nie są identyczne.");
         const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
           method: "PUT",
           headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
@@ -433,7 +432,7 @@ function wireAuthHandlers() {
         pendingNewPass = p;
         setMode("recover");
       } else if (authMode === "recover") {
-        const rec = normalizeRecKey(elById("nnRecIn").value);
+        const rec = normalizeRecKey($id("nnRecIn").value);
         const row = await fetchKeysRow();
         key = await unwrapDek(row.wrapped_rec, await deriveKeyFor(session.uid, rec, "rec"));
         const wrappedPw = await wrapDek(key, await deriveKeyFor(session.uid, pendingNewPass, "pw"));
@@ -445,18 +444,18 @@ function wireAuthHandlers() {
       }
     } catch (err) {
       key = null;
-      elById("nnAuthErr").textContent = err.message;
+      $id("nnAuthErr").textContent = err.message;
     }
   };
-  elById("nnPass").addEventListener("keydown", e => { if (e.key === "Enter") elById("nnAuthBtn").click(); });
-  elById("nnRecIn").addEventListener("keydown", e => { if (e.key === "Enter") elById("nnAuthBtn").click(); });
+  $id("nnPass").addEventListener("keydown", e => { if (e.key === "Enter") $id("nnAuthBtn").click(); });
+  $id("nnRecIn").addEventListener("keydown", e => { if (e.key === "Enter") $id("nnAuthBtn").click(); });
 }
 
 /* ============ Konto w ustawieniach ============ */
 
 function injectAccountSettings() {
   const dl = document.querySelector("#settingsDialog dl");
-  if (!dl || elById("nnAcctEmail")) return;
+  if (!dl || $id("nnAcctEmail")) return;
   const dt = document.createElement("dt");
   dt.textContent = "Konto";
   const dd = document.createElement("dd");
@@ -470,8 +469,8 @@ function injectAccountSettings() {
     <div id="nnSyncMsg" class="error"></div>`;
   dl.appendChild(dt); dl.appendChild(dd);
 
-  elById("nnSyncNow").onclick = async () => {
-    const msg = elById("nnSyncMsg");
+  $id("nnSyncNow").onclick = async () => {
+    const msg = $id("nnSyncMsg");
     msg.style.color = "";
     msg.textContent = "";
     try {
@@ -482,16 +481,16 @@ function injectAccountSettings() {
       msg.textContent = found ? "✓ zsynchronizowano" : "✓ wysłano (na serwerze nie było wcześniejszego stanu)";
     } catch (err) { msg.textContent = "Sync nieudany: " + err.message; }
   };
-  elById("nnSignOut").onclick = async () => { await forgetSession(); location.reload(); };
-  elById("nnChPassBtn").onclick = () => {
-    elById("nnChPass1").value = ""; elById("nnChPass2").value = "";
-    elById("nnChPassErr").textContent = "";
-    elById("nnChPassDlg").showModal();
+  $id("nnSignOut").onclick = async () => { await forgetSession(); location.reload(); };
+  $id("nnChPassBtn").onclick = () => {
+    $id("nnChPass1").value = ""; $id("nnChPass2").value = "";
+    $id("nnChPassErr").textContent = "";
+    $id("nnChPassDlg").showModal();
   };
 }
 
 function injectChPassDialog() {
-  if (elById("nnChPassDlg")) return;
+  if ($id("nnChPassDlg")) return;
   const dlg = document.createElement("dialog");
   dlg.id = "nnChPassDlg";
   dlg.innerHTML = `
@@ -505,10 +504,10 @@ function injectChPassDialog() {
       <button class="primary" id="nnChPassOk">Zmień</button>
     </div>`;
   document.body.appendChild(dlg);
-  elById("nnChPassCancel").onclick = () => dlg.close();
-  elById("nnChPassOk").onclick = async () => {
-    const p1 = elById("nnChPass1").value, p2 = elById("nnChPass2").value;
-    const err = elById("nnChPassErr");
+  $id("nnChPassCancel").onclick = () => dlg.close();
+  $id("nnChPassOk").onclick = async () => {
+    const p1 = $id("nnChPass1").value, p2 = $id("nnChPass2").value;
+    const err = $id("nnChPassErr");
     err.style.color = "";
     err.textContent = "";
     try {
@@ -524,7 +523,7 @@ function injectChPassDialog() {
 }
 
 function refreshAccountRow() {
-  if (elById("nnAcctEmail")) elById("nnAcctEmail").textContent = session ? (session.email || session.uid) : "";
+  if ($id("nnAcctEmail")) $id("nnAcctEmail").textContent = session ? (session.email || session.uid) : "";
 }
 
 /* ============ Start ============ */
