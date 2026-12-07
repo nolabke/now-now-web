@@ -160,7 +160,11 @@ async function fetchKeysRow() {
   const res = await fetch(SUPABASE_URL + "/rest/v1/keys?user_key=eq." + encodeURIComponent(session.uid), { headers: hdrs() });
   if (!res.ok) throw new Error("Błąd " + res.status);
   const rows = await res.json();
-  if (!rows.length) throw new Error("Brak danych klucza na serwerze — zarejestruj konto.");
+  if (!rows.length) {
+    const err = new Error("Brak danych klucza na serwerze — zarejestruj konto.");
+    err.noKeys = true;
+    throw err;
+  }
   return rows[0];
 }
 async function saveWrappedPw(wrappedPw) {
@@ -249,7 +253,9 @@ async function openWithPassword(p) {
   try {
     key = await unwrapDek(wrapped, kekPw);
   } catch {
-    const row = await fetchKeysRow();
+    let row;
+    try { row = await fetchKeysRow(); }
+    catch (err) { err.noKeys = true; throw err; }
     try { key = await unwrapDek(row.wrapped_pw, kekPw); }
     catch { throw new Error("Złe hasło."); }
     await idb.set("wrapped_pw:" + session.uid, row.wrapped_pw);
@@ -400,8 +406,16 @@ function wireAuthHandlers() {
         if (!email) throw new Error("Podaj adres e-mail.");
         if (p.length < 10) throw new Error("Hasło musi mieć min. 10 znaków.");
         await setSession(await signIn(email, p));
-        await openWithPassword(p);
-        await afterUnlock();
+        try {
+          await openWithPassword(p);
+          await afterUnlock();
+        } catch (err) {
+          if (!err.noKeys) throw err;
+          /* Konto istnieje, ale koperty kluczy nie zostały zapisane — tak dzieje się,
+             gdy rejestracja wymagała potwierdzenia e-maila (brak sesji w chwili signUp).
+             Samonaprawa: mamy w ręku sesję i hasło, więc tworzymy koperty teraz. */
+          await registerKeys(p);
+        }
       } else if (authMode === "register") {
         const email = $id("nnEmail").value.trim(), p = $id("nnPass").value;
         if (!email) throw new Error("Podaj adres e-mail.");
