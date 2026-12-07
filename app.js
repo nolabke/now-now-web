@@ -477,7 +477,7 @@ function entryEl(row) {
 
   const done = document.createElement("button");
   done.className = "donebtn" + (item.done ? " on" : "");
-  done.textContent = item.done ? "\u2714" : "\u25cb";
+  done.textContent = item.done ? "\u2714" : "";
   done.title = item.done ? "Oznacz jako otwarte" : "Oznacz jako ukończone";
   done.addEventListener("click", e => { e.stopPropagation(); repo.setDone(item.id, !item.done); rebuild(); });
 
@@ -839,7 +839,7 @@ function renderSubtasks(item) {
     li.className = sub.done ? "done" : "";
     const done = document.createElement("button");
     done.className = "donebtn" + (sub.done ? " on" : "");
-    done.textContent = sub.done ? "\u2714" : "\u25cb";
+    done.textContent = sub.done ? "\u2714" : "";
     done.addEventListener("click", () => { repo.setSubtaskDone(sub.id, !sub.done); rebuild(); showDetails(); });
     const txt = document.createElement("span");
     txt.className = "txt";
