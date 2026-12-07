@@ -437,6 +437,8 @@ function headerEl(row) {
   const el = document.createElement("div");
   el.className = "header";
   el.draggable = true;
+  el.style.background = CategoryColors.hex(CategoryColors.background(row.category));
+  el.style.color = CategoryColors.textOn(CategoryColors.background(row.category));
 
   const name = document.createElement("span");
   name.className = "name";
@@ -1245,9 +1247,6 @@ document.getElementById("addBtn").addEventListener("click", openAdd);
 document.getElementById("fTitle").addEventListener("change", () => { savePendingFields(); rebuild(); });
 document.getElementById("fSubtitle").addEventListener("change", savePendingFields);
 document.getElementById("fNote").addEventListener("change", () => { savePendingFields(); rebuild(); });
-
-document.getElementById("date").textContent = new Date().toLocaleDateString("pl-PL",
-  { weekday: "long", day: "numeric", month: "long" });
 
 /* Start zarządza warstwa auth.js (boot): odblokowanie -> wczytanie vaultu -> sync. */
 
