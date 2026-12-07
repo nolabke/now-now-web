@@ -1,0 +1,16 @@
+{
+  "name": "NotNow",
+  "short_name": "NotNow",
+  "description": "Zapisz na później: czytaj, oglądaj, słuchaj, jedz, zrób. Lekka lista bez konta, dane zostają u Ciebie.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f4f7",
+  "theme_color": "#3554c9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

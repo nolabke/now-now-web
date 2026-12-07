@@ -346,6 +346,31 @@ const repo = {
     return true;
   },
 
+    importFromPocket(entries, categoryId) {
+    const existing = new Set();
+    for (const item of store.items) {
+      if (item.link) existing.add(item.link);
+    }
+    let added = 0;
+    for (const entry of entries) {
+      const link = TextRules.safeLink(entry.url);
+      if (link) {
+        if (existing.has(link)) continue;
+        existing.add(link);
+      }
+      store.items.push({
+        id: nextId(), content: TextRules.clean(entry.title) || link || "Bez tytułu",
+        categoryId: existingOrOther(categoryId), link,
+        done: entry.done === true, urgent: false, effort: false, impact: false,
+        slot: 0, note: "", subtitle: "",
+      });
+      added++;
+      if (added >= 10000) break;
+    }
+    if (added) save();
+    return added;
+  },
+
   reorder(visibleIds) {
     const order = [];
     let next = 0;
@@ -1105,6 +1130,87 @@ document.getElementById("newCat").addEventListener("click", () => {
   });
 });
 
+/* ============ Import eksportu Pocketa ============ */
+
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === "\"") {
+        if (text[i + 1] === "\"") { field += "\""; i++; } else inQ = false;
+      } else field += c;
+    } else if (c === "\"") inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function pocketEntriesFromCsv(text) {
+  const rows = parseCsvRows(text);
+  if (!rows.length) return [];
+  const header = rows[0].map(h => h.trim().toLowerCase());
+  const col = name => header.indexOf(name);
+  const iT = col("title"), iU = col("url"), iS = col("status");
+  if (iU < 0) return [];
+  const entries = [];
+  for (const row of rows.slice(1)) {
+    const url = (row[iU] || "").trim();
+    if (!url) continue;
+    entries.push({
+      title: (iT >= 0 ? row[iT] : "") || "",
+      url,
+      done: (iS >= 0 ? (row[iS] || "").trim().toLowerCase() : "") === "archived",
+    });
+  }
+  return entries;
+}
+
+function pocketEntriesFromHtml(text) {
+  const doc = new DOMParser().parseFromString(text, "text/html");
+  const entries = [];
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const url = a.getAttribute("href") || "";
+    if (!/^https?:\/\//i.test(url)) continue;
+    entries.push({ title: (a.textContent || "").trim(), url, done: false });
+  }
+  return entries;
+}
+
+function importPocketFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result);
+    const isHtml = /\.html?$/i.test(file.name || "") || /^\s*</.test(text);
+    const entries = isHtml ? pocketEntriesFromHtml(text) : pocketEntriesFromCsv(text);
+    if (!entries.length) { showSnackbar("Nie znaleziono linków w tym pliku."); return; }
+    const added = repo.importFromPocket(entries, 0);
+    rebuild();
+    showSnackbar(added
+      ? "Zaimportowano " + added + " " + (added === 1 ? "wpis" : "wpisów") + " do Czytaj."
+      : "Wszystkie linki już były na liście.");
+  };
+  reader.onerror = () => showSnackbar("Nie udało się przeczytać pliku.");
+  reader.readAsText(file);
+}
+
+document.getElementById("pocketImport").addEventListener("click", () =>
+  document.getElementById("pocketFile").click());
+document.getElementById("pocketFile").addEventListener("change", e => {
+  const input = e.currentTarget;
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (file) importPocketFile(file);
+});
+
 /* ============ Ustawienia (SettingsActivity + NotNowApp) ============ */
 
 const settingsDialog = document.getElementById("settingsDialog");
@@ -1144,3 +1250,9 @@ document.getElementById("date").textContent = new Date().toLocaleDateString("pl-
   { weekday: "long", day: "numeric", month: "long" });
 
 /* Start zarządza warstwa auth.js (boot): odblokowanie -> wczytanie vaultu -> sync. */
+
+if ("serviceWorker" in navigator &&
+    (location.protocol === "https:" || location.hostname === "localhost")) {
+  addEventListener("load", () =>
+    navigator.serviceWorker.register("sw.js").catch(() => { /* np. file:// */ }));
+}

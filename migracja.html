@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migracja z Pocketa — zaimportuj swoje linki do NotNow</title>
+<meta name="description" content="Pocket zostało zamknięte? Przenieś swój eksport (CSV lub HTML) do NotNow w 2 minuty. Darmowa aplikacja „zapisz na później” bez konta — dane zostają na Twoim urządzeniu.">
+<meta property="og:title" content="Migracja z Pocketa do NotNow">
+<meta property="og:description" content="Zaimportuj eksport Pocketa (CSV/HTML) do darmowej, offline-first listy „zapisz na później”. Bez konta, bez chmury.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#3554c9">
+<style>
+:root { --bg:#f2f4f7; --block:#fff; --text:#1d2530; --dim:#67717e; --border:#d8dde4; --accent:#3554c9; --accent-dark:#2a43a3; }
+html[data-theme="dark"] { --bg:#0f1318; --block:#181e25; --text:#e6eaef; --dim:#94a0ad; --border:#2b333c; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; line-height:1.6; }
+main { max-width:44rem; margin:0 auto; padding:2.5rem 1.25rem 5rem; }
+header { display:flex; align-items:center; gap:.6rem; margin-bottom:2.5rem; }
+.logo { width:2.1rem; height:2.1rem; border-radius:.55rem; }
+h1 { font-size:1.9rem; line-height:1.2; letter-spacing:-.02em; margin:0 0 .6rem; }
+p.lead { font-size:1.08rem; color:var(--dim); margin:0 0 2rem; }
+.card { background:var(--block); border:1px solid var(--border); border-radius:14px; padding:1.4rem 1.5rem; margin-bottom:1rem; }
+.card h2 { margin:0 0 .5rem; font-size:1.05rem; }
+.card h2 span { display:inline-block; width:1.55rem; height:1.55rem; line-height:1.55rem; text-align:center;
+  background:var(--accent); color:#fff; border-radius:50%; font-size:.85rem; margin-right:.45rem; }
+.card p { margin:.35rem 0; color:var(--dim); }
+.card code { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:.1rem .4rem; font-size:.85em; }
+.card a { color:var(--accent); font-weight:600; }
+.cta { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:700;
+  padding:.85rem 1.6rem; border-radius:10px; margin:1.5rem 0 .5rem; }
+.cta:hover { background:var(--accent-dark); }
+.faq { color:var(--dim); font-size:.92rem; margin-top:2.5rem; border-top:1px solid var(--border); padding-top:1.5rem; }
+.faq b { color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="icon-192.png" alt="" width="34" height="34">
+    <strong>NotNow</strong>
+  </header>
+
+  <h1>Twoje linki z Pocketa nadal żyją.<br>Przenieś je w 2 minuty.</h1>
+  <p class="lead">Pocket zostało zamknięte, ale eksport masz (albo możesz go pobrać do ostatniej chwili).
+  NotNow zaimportuje go za darmo — bez konta, bez chmury, bez limitów.</p>
+
+  <div class="card">
+    <h2><span>1</span>Pobierz eksport z Pocket</h2>
+    <p>Wejdź na <a href="https://getpocket.com/export" rel="noopener" target="_blank">getpocket.com/export</a> i kliknij <b>Export CSV</b>.
+    Dostaniesz plik <code>pocket.csv</code> (działa też starszy eksport HTML).</p>
+  </div>
+
+  <div class="card">
+    <h2><span>2</span>Otwórz NotNow i wskaż plik</h2>
+    <p>W aplikacji: <b>Ustawienia → Migracja z Pocketa → wybierz plik</b>. Zapisane linki trafią do kategorii
+    <b>Czytaj</b>, zarchiwizowane jako ukończone. Duplikaty po adresie URL są pomijane.</p>
+  </div>
+
+  <div class="card">
+    <h2><span>3</span>Gotowe — i to trwa</h2>
+    <p>NotNow działa offline, jako aplikacja na telefonie (PWA) i w przeglądarce. Dane zostają na Twoim urządzeniu.
+    Chcesz sync między urządzeniami? Podłączasz własną chmurę — nie nasz serwer.</p>
+  </div>
+
+  <a class="cta" href="./index.html">Otwórz NotNow i zaimportuj →</a>
+
+  <div class="faq">
+    <p><b>Czy import jest darmowy?</b> Tak, jak cała aplikacja. Bez konta i bez limitu liczby linków.</p>
+    <p><b>Co z tagami i datami?</b> Import przenosi tytuł, URL i status (zarchiwizowane → ukończone).
+    Tagi i czas dodania możesz zachować w notatce wpisu.</p>
+    <p><b>Czy NotNow też kiedyś zniknie?</b> Nie jest do tego zbudowane: bez serwera, bez kont, kod lokalny,
+    a Twoje dane możesz w każdej chwili wyeksportować do pliku JSON.</p>
+  </div>
+</main>
+</body>
+</html>

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotNow</title>
+<meta name="description" content="Zapisz na później: czytaj, oglądaj, słuchaj, jedz, zrób. Darmowa lista bez konta — dane zostają na Twoim urządzeniu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#3554c9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1318">
 <style>
 :root {
   --bg: #f2f4f7;
@@ -653,6 +659,14 @@ dialog .btnrow button.primary:hover { background: var(--accent-dark); }
         <button data-font="huge">Bardzo duzy</button>
       </div></dd>
     </dl>
+          <dt>Migracja z Pocketa</dt>
+      <dd>
+        <input type="file" id="pocketFile" accept=".csv,.html,text/csv,text/html" style="display:none">
+        <button class="chip" id="pocketImport">Wybierz eksport Pocketa</button>
+        <div style="font-size:.75rem;color:var(--text-dim);margin-top:.3rem">
+          <a href="migracja.html" style="color:var(--accent)">Jak wyeksportować dane z Pocketa?</a>
+        </div>
+      </dd>
     <p style="color:var(--text-dim);font-size:.78rem;margin-top:1.4rem">
       Wersja www 1.1 &middot; port aplikacji NotNow (Android). Dane szyfrowane lokalnie i synchronizowane przez Supabase.
     </p>
