@@ -22,6 +22,7 @@
   --danger-soft: #f9e7e9;
   --ok: #2e7d4f;
   --shadow: 0 12px 32px rgba(18, 26, 43, .16);
+  --shadow-soft: 0 1px 2px rgba(18, 26, 43, .05), 0 6px 18px rgba(18, 26, 43, .07);
   --topbar: rgba(255, 255, 255, .86);
 }
 
@@ -42,6 +43,7 @@ html[data-theme="dark"] {
   --danger-soft: #3a2024;
   --ok: #5cb87e;
   --shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
   --topbar: rgba(15, 19, 24, .86);
 }
 
@@ -62,6 +64,7 @@ body {
 }
 
 button { font-family: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input, textarea { font-family: inherit; color: var(--text); }
 input[type="text"], textarea {
   width: 100%;
@@ -110,9 +113,10 @@ main#list {
 .block {
   background: var(--block);
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: 14px;
   margin-bottom: 1rem;
   overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
 
 .header {
@@ -129,7 +133,7 @@ main#list {
 .header:active { cursor: grabbing; }
 .header:hover { background: var(--hover); }
 .header.dragging { opacity: .4; }
-.header .name { font-weight: 650; letter-spacing: -.01em; }
+.header .name { font-weight: 700; letter-spacing: -.01em; }
 .header .count {
   margin-left: auto;
   min-width: 1.5rem;
@@ -246,7 +250,7 @@ main#list {
   padding: 5rem 1rem;
   font-size: .95rem;
 }
-.empty .big { font-size: 2.6rem; margin-bottom: .8rem; }
+.empty .big { font-size: 2.6rem; margin-bottom: .8rem; opacity: .9; }
 
 .fab {
   position: fixed;
@@ -427,7 +431,7 @@ main#list {
   background: var(--block);
   color: var(--text);
   font-size: .8rem;
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
   transition: background .12s, border-color .12s;
 }
@@ -480,7 +484,7 @@ dialog[open] { animation: pop .16s ease; }
 @keyframes pop {
   from { transform: translateY(8px); opacity: .5; }
 }
-dialog h2 { margin: 0 0 .9rem; font-size: 1.05rem; }
+dialog h2 { margin: 0 0 .9rem; font-size: 1.05rem; font-weight: 700; }
 dialog .btnrow { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.1rem; }
 dialog .btnrow button {
   padding: .5rem 1rem;
@@ -489,7 +493,7 @@ dialog .btnrow button {
   background: var(--block);
   color: var(--text);
   font-size: .88rem;
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
   transition: background .12s;
 }
@@ -650,7 +654,7 @@ dialog .btnrow button.primary:hover { background: var(--accent-dark); }
       </div></dd>
     </dl>
     <p style="color:var(--text-dim);font-size:.78rem;margin-top:1.4rem">
-      Wersja www 1.0 &middot; port aplikacji NotNow (Android). Dane trzymane sa lokalnie w tej przegladarce.
+      Wersja www 1.1 &middot; port aplikacji NotNow (Android). Dane szyfrowane lokalnie i synchronizowane przez Supabase.
     </p>
     <div class="btnrow"><button class="primary" id="settingsClose">Zamknij</button></div>
   </dialog>
@@ -675,6 +679,7 @@ dialog .btnrow button.primary:hover { background: var(--accent-dark); }
     </div>
   </dialog>
 
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
