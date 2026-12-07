@@ -1290,3 +1290,12 @@ if ("serviceWorker" in navigator &&
 
   window.addEventListener("appinstalled", () => { btn.style.display = "none"; });
 })();
+
+/* DEBUG: tymczasowe pomiary viewportu */
+setTimeout(() => {
+  const d = document.getElementById("date");
+  if (d) d.textContent = "w=" + window.innerWidth
+    + " dpr=" + window.devicePixelRatio
+    + " coarse=" + matchMedia("(pointer: coarse)").matches
+    + " mm600=" + matchMedia("(max-width: 600px)").matches;
+}, 1500);
