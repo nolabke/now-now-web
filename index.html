@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#3554c9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1318">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root {
   --bg: #f2f4f7;
@@ -556,6 +557,33 @@ dialog .btnrow button.primary:hover { background: var(--accent-dark); }
   transition: transform .12s;
 }
 .colorgrid button:hover { transform: scale(1.12); }
+
+/* ---- Mobile: wieksza typografia i wygodne cele dotykowe ---- */
+@media (max-width: 600px) {
+  html { font-size: 17.5px; }
+  .topbar { padding: .8rem 1rem; }
+  .topbar h1 { font-size: 1.2rem; }
+
+  .entry { padding: .85rem 1rem; }
+  .content { font-size: .98rem; line-height: 1.45; }
+  .donebtn { width: 1.9rem; height: 1.9rem; font-size: .95rem; }
+  .tag { font-size: .8rem; padding: .26rem .7rem; }
+  .donebar { padding: .75rem 1rem; font-size: .9rem; }
+
+  .chip { padding: .5rem .95rem; font-size: .9rem; }
+  .switch { padding: .5rem .95rem; font-size: .9rem; }
+  .iconbtn { font-size: 1.25rem; padding: .5rem; }
+  .seg button { padding: .45rem .85rem; font-size: .85rem; }
+
+  .fab { width: 3.8rem; height: 3.8rem; font-size: 1.9rem; }
+
+  .field label { font-size: .8rem; }
+  input[type="text"], textarea { font-size: 1rem; }
+  .subtasks li { padding: .55rem 0; font-size: .95rem; }
+  .subtasks .rm { font-size: 1.1rem; padding: .3rem .6rem; }
+  .actions button { padding: .8rem .3rem; font-size: .9rem; }
+  .settings dl { gap: 1.1rem 1rem; }
+}
 
 
 </style>
